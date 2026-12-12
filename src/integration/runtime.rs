@@ -106,6 +106,19 @@ pub(super) fn frame(g: &mut Game<'_>, dt: std::time::Duration) {
                 PINS.with_borrow_mut(|v| *v = read_pins(g));
                 o.pins_dirty = false;
             }
+            if open && g.focused && !o.closing && o.drag.is_none() {
+                let held = |key: &str| f64::from(u8::from(g.is_key_down(g.settings.keys.get(key))));
+                let dx = held("key.right") - held("key.left");
+                let dy = held("key.forward") - held("key.back");
+                if dx != 0. || dy != 0. {
+                    let [right, _, forward] = o.axes();
+                    let step = dt.as_secs_f64().min(0.05) * o.radius / dx.hypot(dy);
+                    let horizontal = forward[0].hypot(forward[2]).max(0.001);
+                    for i in [0, 2] {
+                        o.center[i] += step * (dx * right[i] + dy * forward[i] / horizontal);
+                    }
+                }
+            }
             o.step(dt.as_secs_f64());
             if o.closing && o.mix <= 0. {
                 next = o.switch.take();

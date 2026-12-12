@@ -11,3 +11,5 @@ Build with ./dev mods dhmaps from the MCR workspace. In an isolated world check 
 Initial orbit distance and pitch apply on K or Space. The distant fog switch changes map visibility only. The host still owns LOD generation and streaming. Check reopening and recentering after restart.
 
 Daylight sets the map sky to noon. Clear weather hides rain and thunder on the map. Both are off by default. Each follows the orbit transition independently and leaves the world unchanged.
+
+While the orbit map is focused the movement bindings pan its center relative to camera heading. Space resets it. Verify W after rotating 90 degrees and check the player stays in place.
