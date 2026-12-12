@@ -1,0 +1,7 @@
+fn dhmaps_screen_draw(
+    game: &crate::game::Game<'_>,
+    batch: &mut horizon_client::hud::HudBatch,
+    screen: &mod_api::ScreenView<'_>,
+) {
+    crate::game::dhmaps::screen_draw(game, batch, screen);
+}
