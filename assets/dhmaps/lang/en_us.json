@@ -1,5 +1,7 @@
 {
   "dhmaps.setting.radius": "Initial distance (blocks)",
   "dhmaps.setting.pitch": "Initial pitch (degrees)",
-  "dhmaps.setting.distant_fog": "Extend fog for distant terrain"
+  "dhmaps.setting.distant_fog": "Extend fog for distant terrain",
+  "dhmaps.setting.daylight": "Daylight",
+  "dhmaps.setting.clear_weather": "Clear weather"
 }

@@ -3,6 +3,7 @@ use mod_api::{
     RegistrationContext, RenderFogEvent, RenderGuiPreEvent, RenderHandEvent,
 };
 mod camera;
+mod sky;
 pub use camera::Orbit;
 thread_local! { static MAP:std::cell::RefCell<Option<Orbit>>=const{std::cell::RefCell::new(None)}; }
 pub fn state<T>(f: impl FnOnce(&mut Option<Orbit>) -> T) -> T {
@@ -30,6 +31,8 @@ impl Hooks for DHMaps {
         r.register_setting(mod_api::SettingSpec::range("pitch", "dhmaps.setting.pitch", 15.0, 89.0, 1.0, 68.0)).expect("pitch");
         r.register_setting(mod_api::SettingSpec::toggle("distant_fog", "dhmaps.setting.distant_fog", true)).expect("distant_fog");
 
+        r.register_setting(mod_api::SettingSpec::toggle("daylight", "dhmaps.setting.daylight", false)).expect("daylight");
+        r.register_setting(mod_api::SettingSpec::toggle("clear_weather", "dhmaps.setting.clear_weather", false)).expect("clear_weather");
         r.register_key_mapping(KeyRegistration::new("map", "key.keyboard.k").label("DHMaps"));
     }
     fn camera_pose(&self, _: &dyn ClientHost, e: &mut CameraPoseEvent<'_>) {
@@ -58,6 +61,16 @@ impl Hooks for DHMaps {
                 *x += (48000. - *x) * w;
                 *y += (50000. - *y) * w
             }
+        }
+    }
+    fn sky_environment(&self, host: &dyn ClientHost, e: &mut mod_api::SkyEnvironmentEvent) {
+        let blend = weight();
+        if blend > 0.0 {
+            sky::apply(
+                &mut e.day_time, &mut e.rain, &mut e.thunder, blend,
+                host.setting_bool("daylight").unwrap_or(false),
+                host.setting_bool("clear_weather").unwrap_or(false),
+            );
         }
     }
     fn render_hand(&self, _: &dyn ClientHost, _: &mut RenderHandEvent<'_, '_>) -> Flow {
