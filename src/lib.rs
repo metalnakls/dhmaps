@@ -33,7 +33,7 @@ impl Hooks for DHMaps {
 
         r.register_setting(mod_api::SettingSpec::toggle("daylight", "dhmaps.setting.daylight", false)).expect("daylight");
         r.register_setting(mod_api::SettingSpec::toggle("clear_weather", "dhmaps.setting.clear_weather", false)).expect("clear_weather");
-        r.register_key_mapping(KeyRegistration::new("map", "key.keyboard.k").label("DHMaps"));
+        r.register_key_mapping(KeyRegistration::new("map", "key.keyboard.m").label("DHMaps"));
     }
     fn camera_pose(&self, _: &dyn ClientHost, e: &mut CameraPoseEvent<'_>) {
         state(|m| {

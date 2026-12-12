@@ -9,6 +9,11 @@ fn player(g: &Game<'_>) -> Option<[f64; 3]> {
 fn binding(g: &Game<'_>) -> String {
     g.mod_key(ID, "map")
         .map(|k| k.0)
+        .unwrap_or_else(|| "key.keyboard.m".into())
+}
+fn diorama_key(g: &Game<'_>) -> String {
+    g.mod_key("diorama", "map")
+        .map(|v| v.0)
         .unwrap_or_else(|| "key.keyboard.k".into())
 }
 fn size(g: &Game<'_>) -> Option<[f32; 2]> {
@@ -32,7 +37,7 @@ pub(super) fn key(g: &mut Game<'_>, key: &str, press: bool) {
         state(|m| *m = Some(Orbit::new(p)));
     }
 }
-type Pin = ([f64; 3], u32, String);
+type Pin = ([f64; 3], u32, String, usize, u64);
 thread_local! {static PINS:std::cell::RefCell<Vec<Pin>>=const{std::cell::RefCell::new(Vec::new())};}
 fn read_pins(g: &Game<'_>) -> Vec<Pin> {
     if !g.on("diorama") {
@@ -65,7 +70,8 @@ fn read_pins(g: &Game<'_>) -> Vec<Pin> {
         return vec![];
     };
     data.lines()
-        .filter_map(|l| {
+        .enumerate()
+        .filter_map(|(index, l)| {
             let v: Vec<_> = l.split('\t').collect();
             if v.len() != 10 || v[7] != g.dim.id() || v[5] == "0" {
                 return None;
@@ -78,6 +84,8 @@ fn read_pins(g: &Game<'_>) -> Vec<Pin> {
                 ],
                 u32::from_str_radix(v[4], 16).ok()?,
                 v[9].into(),
+                index,
+                v[6].parse().ok()?,
             ))
         })
         .collect()
@@ -132,10 +140,7 @@ pub(super) fn frame(g: &mut Game<'_>, dt: std::time::Duration) {
     }
     if let Some(cmd) = next {
         if cmd == "map" {
-            let k = g
-                .mod_key("diorama", "map")
-                .map(|v| v.0)
-                .unwrap_or_else(|| "key.keyboard.m".into());
+            let k = diorama_key(g);
             g.native_input_key(&k, None, 0, mod_api::KeyAction::Press, 0);
             g.native_input_key(&k, None, 0, mod_api::KeyAction::Release, 0);
         } else {
@@ -184,7 +189,7 @@ pub(super) fn screen_draw(g: &Game<'_>, b: &mut HudBatch, s: &ScreenView<'_>) {
                 label(pos, "You", 0xff80ffab)
             }
             PINS.with_borrow(|pins| {
-                for (at, color, name) in pins {
+                for (at, color, name, _, _) in pins {
                     if let Some(p) = o.project(*at, size) {
                         label(p, name, *color | 0xff000000)
                     }
@@ -195,7 +200,7 @@ pub(super) fn screen_draw(g: &Game<'_>, b: &mut HudBatch, s: &ScreenView<'_>) {
             }
             label(
                 [size[0] * 0.5, size[1] - 17.],
-                "Drag to pan   Right drag to orbit   Scroll to zoom   Space to reset",
+                "Click a pin to edit or delete   Right click to add   Space to reset",
                 0xffffffff,
             );
         }
@@ -253,6 +258,25 @@ pub(super) fn screen_release(g: &Game<'_>, s: &ScreenView<'_>, button: i32, c: &
     state(|m| {
         if let Some(o) = m {
             if o.drag.take() == Some(button) && !o.moved {
+                if matches!(button, 0 | 1)
+                    && g.on("diorama")
+                    && let Some(sz) = size(g)
+                {
+                    let hit = PINS.with_borrow(|pins| {
+                        pins.iter().rev().find_map(|(at, _, name, index, created)| {
+                            let [x, y] = o.project(*at, sz)?;
+                            let half = HudBatch::text_width(&g.gui.atlas, name) * 0.5 + 3.;
+                            ((s.mouse[0] - x).abs() <= half
+                                && (y - 2.0..=y + 10.0).contains(&s.mouse[1]))
+                            .then_some((*index, *created))
+                        })
+                    });
+                    if let Some((index, created)) = hit {
+                        o.switch = Some(format!("diorama waypoint edit {index} {created}"));
+                        o.closing = true;
+                        return;
+                    }
+                }
                 o.pin = size(g).and_then(|sz| pick(g, o, s.mouse, sz));
                 if button == 1
                     && g.on("diorama")
@@ -297,10 +321,10 @@ pub(super) fn screen_key(g: &Game<'_>, s: &ScreenView<'_>, key: &str, c: &mut bo
                         o.mix = mix
                     }
                 }
-                "key.keyboard.m" | "key.keyboard.u" if g.on("diorama") => {
+                k if g.on("diorama") && (k == diorama_key(g) || k == "key.keyboard.u") => {
                     o.closing = true;
                     o.switch = Some(
-                        if key.ends_with('m') {
+                        if key == diorama_key(g) {
                             "map"
                         } else {
                             "diorama waypoint list"
