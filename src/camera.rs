@@ -18,8 +18,8 @@ impl Orbit {
         Self {
             center,
             yaw: 180.,
-            pitch: 68.,
-            radius: 110.,
+            pitch: crate::PITCH.load(std::sync::atomic::Ordering::Relaxed) as f64,
+            radius: crate::RADIUS.load(std::sync::atomic::Ordering::Relaxed) as f64,
             mix: 0.,
             closing: false,
             drag: None,

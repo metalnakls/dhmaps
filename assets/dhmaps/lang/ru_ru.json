@@ -1,0 +1,5 @@
+{
+  "dhmaps.setting.radius": "Начальная дистанция в блоках",
+  "dhmaps.setting.pitch": "Начальный наклон в градусах",
+  "dhmaps.setting.distant_fog": "Отодвигать туман для дальнего рельефа"
+}
