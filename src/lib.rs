@@ -1,6 +1,6 @@
 use mod_api::{
     CameraPoseEvent, ClientHost, ComputeFovEvent, Flow, Hooks, KeyRegistration, Registrar,
-    RegistrationContext, RenderFogEvent, RenderGuiPreEvent, RenderHandEvent, SkyEnvironmentEvent,
+    RegistrationContext, RenderFogEvent, RenderGuiPreEvent, RenderHandEvent,
 };
 mod camera;
 pub use camera::Orbit;
@@ -44,16 +44,6 @@ impl Hooks for DHMaps {
                 *x += (48000. - *x) * w;
                 *y += (50000. - *y) * w
             }
-        }
-    }
-    fn sky_environment(&self, _: &dyn ClientHost, e: &mut SkyEnvironmentEvent) {
-        let k = weight();
-        if k > 0. {
-            let t = e.day_time.rem_euclid(24000);
-            e.day_time +=
-                (((6000 - t + 12000).rem_euclid(24000) - 12000) as f64 * k).round() as i64;
-            e.rain *= 1. - k as f32;
-            e.thunder *= 1. - k as f32;
         }
     }
     fn render_hand(&self, _: &dyn ClientHost, _: &mut RenderHandEvent<'_, '_>) -> Flow {
