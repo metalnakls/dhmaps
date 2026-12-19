@@ -107,3 +107,4 @@ use std::sync::atomic::{AtomicU32, AtomicBool};
 static RADIUS: AtomicU32 = AtomicU32::new(110);
 static PITCH: AtomicU32 = AtomicU32::new(68);
 static DISTANT_FOG: AtomicBool = AtomicBool::new(true);
+pub mod shared;

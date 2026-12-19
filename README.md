@@ -15,3 +15,13 @@ Daylight sets the map sky to noon. Clear weather hides rain and thunder on the m
 While the orbit map is focused the movement bindings pan its center relative to camera heading. Space resets it. Verify W after rotating 90 degrees and check the player stays in place.
 
 With Diorama enabled the map reads its live list while open. Click a pin to open its existing Diorama editor. Save or Delete there. The handoff checks the dimension and creation time. U opens the list. Only terrain in the active dimension is rendered.
+
+## Release layers
+
+- `upstream/REVISION` identifies the original Fabric release. The upstream Java source is not bundled.
+- `src/camera.rs` and the pose callbacks in `src/lib.rs` own the Rust orbit implementation. Camera roll fades out with the map transition.
+- `src/shared.rs` and `src/integration/terrain.rs` add our shared terrain. The game adapter in `src/integration/runtime.rs` connects orbit position, picking and server pins to Diorama. Keep these changes separate from upstream reference updates.
+
+With Diorama enabled on both ends, opening M requests missing surface chunks around the orbit center. The renderer draws depth-tested surface geometry for the active dimension while the map is open. It leaves loaded chunks and the player streaming origin alone. This is a bounded surface preview with approximate tint and lighting. It does not import distant terrain into the save.
+
+Check with two players on a dedicated server. Pan to a chunk known only to the other player. Check height when placing a pin there. Reconnect and verify the pin is present. Change dimensions and check for stale geometry. Close M and check that shared surfaces disappear.

@@ -106,13 +106,24 @@ pub(super) fn frame(g: &mut Game<'_>, dt: std::time::Duration) {
         }
     }
 }
+#[cfg(mcr_mod = "diorama")]
+pub(super) fn terrain_center()->Option<(f64,f64)> {
+    state(|m|m.as_ref().filter(|o|!o.closing).map(|o|(o.center[0],o.center[2])))
+}
+
 fn pick(g: &Game<'_>, o: &Orbit, p: [f32; 2], sz: [f32; 2]) -> Option<[i32; 3]> {
     let mut y = o.center[1];
     for _ in 0..8 {
         let hit = o.plane(p, sz, y)?;
         let (x, z) = (hit[0].floor() as i32, hit[2].floor() as i32);
-        g.world.chunks.get(&(x >> 4, z >> 4))?;
-        let h = g.rain_height(x, z);
+        let h = if g.world.chunks.contains_key(&(x >> 4,z >> 4)) {
+            g.rain_height(x,z)
+        } else {
+            #[cfg(mcr_mod="diorama")]
+            {super::diorama::with_land(g,|tiles|mod_dhmaps::shared::column(tiles,x,z))??.0}
+            #[cfg(not(mcr_mod="diorama"))]
+            {return None}
+        };
         if (y - h as f64).abs() < 0.5 {
             return Some([x, h, z]);
         }

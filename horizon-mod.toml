@@ -80,3 +80,17 @@ kind = "HEAD"
 target = "horizon_client::game::native_hooks::base::Game<'_>::native_client_level_unload"
 helper = "src/integration/level_unload.rs"
 bindings = [{name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self"}, {name = "dimension", ty = "&str", value = "dimension"}]
+
+[[native.mixin]]
+id = "shared_surface"
+kind = "BEFORE_CALL"
+target = "horizon_client::game::Game<'_>::entity_geometry"
+selector = "self.mob_flame_geometry"
+ordinal = 0
+require = 1
+helper = "src/integration/terrain.rs"
+bindings = [
+ { name = "game", ty = "&Game<'_>", value = "self" },
+ { name = "camera", ty = "glam::DVec3", value = "camera" },
+ { name = "out", ty = "&mut Vec<horizon_client::mesher::Vertex>", value = "&mut out" },
+]
