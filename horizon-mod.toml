@@ -1,6 +1,6 @@
 id = "dhmaps"
 name = "DHMaps"
-version = "1.7.1"
+version = "1.7.2"
 description = "Orbit the loaded terrain from above."
 license = "MIT"
 api = "0.2"

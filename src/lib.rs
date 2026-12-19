@@ -47,6 +47,9 @@ impl Hooks for DHMaps {
             }
         })
     }
+    fn camera_roll(&self, _: &dyn ClientHost, e: &mut mod_api::CameraRollEvent) {
+        e.roll *= 1.0 - weight() as f32;
+    }
     fn compute_fov(&self, _: &dyn ClientHost, e: &mut ComputeFovEvent) {
         e.degrees += (70. - e.degrees) * weight() as f32;
     }

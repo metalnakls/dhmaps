@@ -1,6 +1,6 @@
 # DHMaps
 
-Rust port of [DHMap 1.7.1](https://www.curseforge.com/minecraft/mc-mods/dhmaps) by RayRayBornAgain, with camera design credited upstream to VoxyMap by raben12paste.
+Rust port of [DHMap 1.7.2](https://www.curseforge.com/minecraft/mc-mods/dhmaps/files/10313524) by RayRayBornAgain, with camera design credited upstream to VoxyMap by raben12paste.
 
 The SDK key and screen hooks in src/integration/runtime.rs own the map screen. src/camera.rs projects the orbit and src/lib.rs applies the pose and fog distance through the client hooks. By default the map inherits the live sky, time and weather during entry, orbit and exit. The host draws its current terrain and LODs. No player teleport, terrain generation request or graphics setting change is needed.
 
