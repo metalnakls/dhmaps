@@ -94,3 +94,11 @@ bindings = [
  { name = "camera", ty = "glam::DVec3", value = "camera" },
  { name = "out", ty = "&mut Vec<horizon_client::mesher::Vertex>", value = "&mut out" },
 ]
+
+[[native.mixin]]
+id = "orbit_visibility"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::Game<'_>::render_frame"
+helper = "src/integration/visibility.rs"
+bindings = [{name="game",ty="&mut crate::game::Game<'_>",value="&mut *self"}]

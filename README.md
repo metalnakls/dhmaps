@@ -25,3 +25,5 @@ With Diorama enabled the map reads its live list while open. Click a pin to open
 With Diorama enabled on both ends, opening M requests missing surface chunks around the orbit center. The renderer draws depth-tested surface geometry for the active dimension while the map is open. It leaves loaded chunks and the player streaming origin alone. This is a bounded surface preview with approximate tint and lighting. It does not import distant terrain into the save.
 
 Check with two players on a dedicated server. Pan to a chunk known only to the other player. Check height when placing a pin there. Reconnect and verify the pin is present. Change dimensions and check for stale geometry. Close M and check that shared surfaces disappear.
+
+The orbit visibility hook keeps resident chunks inside the camera draw radius and skips cave occlusion during the detached frame. It restores the gameplay radius and culling before returning. Verify oblique views, panning, zoom and closing the map over loaded terrain.

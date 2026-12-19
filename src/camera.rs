@@ -122,3 +122,39 @@ mod tests {
         assert_eq!(o.weight(), 0.)
     }
 }
+
+impl Orbit {
+    /// Near terrain is resident around the player, but the renderer clips
+    /// that disk around the offset eye. Cover both during the orbit blend.
+    pub fn draw_radius(&self, player: [f64; 3], radius: i32) -> i32 {
+        let eye = self.eye();
+        let delta = |i: usize| (eye[i] - player[i]) * self.weight();
+        let displacement = delta(0).hypot(delta(2));
+        if !displacement.is_finite() || displacement <= f64::EPSILON {
+            return radius;
+        }
+        radius.saturating_add(((displacement / 16.).ceil() as i32).min(1024) + 1)
+    }
+}
+
+#[test]
+fn detached_eye_retains_near_columns() {
+    let player = [0., 64., 0.];
+    let mut orbit = Orbit::new(player);
+    assert_eq!(orbit.draw_radius(player, 8), 8);
+    orbit.mix = 1.;
+    orbit.pitch = 60.;
+    orbit.radius = 256.;
+    orbit.center[0] = 128.;
+    let reach = orbit.draw_radius(player, 8);
+    let eye = orbit.eye();
+    for x in -8..=8 {
+        for z in -8..=8 {
+            if x*x + z*z <= 64 {
+                let d = (eye[0] / 16. - x as f64).hypot(eye[2] / 16. - z as f64);
+                assert!(d < reach as f64);
+            }
+        }
+    }
+    assert!(reach <= 22);
+}
