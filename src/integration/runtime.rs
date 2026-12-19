@@ -43,52 +43,10 @@ fn read_pins(g: &Game<'_>) -> Vec<Pin> {
     if !g.on("diorama") {
         return vec![];
     }
-    let clean = |s: &str| {
-        s.chars()
-            .map(|c| {
-                if c.is_ascii_alphanumeric() || c == '-' || c == '.' {
-                    c
-                } else {
-                    '_'
-                }
-            })
-            .collect::<String>()
-    };
-    let world = if let Some(r) = &g.remote {
-        format!("mp_{}", clean(&r.session.address))
-    } else if let Some(n) = g.save.root.file_name() {
-        format!("sp_{}", clean(&n.to_string_lossy()))
-    } else {
-        return vec![];
-    };
-    let path = g
-        .native_data_dir("diorama")
-        .join("maps")
-        .join(world)
-        .join("waypoints.txt");
-    let Ok(data) = std::fs::read_to_string(path) else {
-        return vec![];
-    };
-    data.lines()
-        .enumerate()
-        .filter_map(|(index, l)| {
-            let v: Vec<_> = l.split('\t').collect();
-            if v.len() != 10 || v[7] != g.dim.id() || v[5] == "0" {
-                return None;
-            }
-            Some((
-                [
-                    v[1].parse::<i32>().ok()? as f64 + 0.5,
-                    v[2].parse::<i32>().ok()? as f64,
-                    v[3].parse::<i32>().ok()? as f64 + 0.5,
-                ],
-                u32::from_str_radix(v[4], 16).ok()?,
-                v[9].into(),
-                index,
-                v[6].parse().ok()?,
-            ))
-        })
-        .collect()
+    #[cfg(mcr_mod = "diorama")]
+    { super::diorama::live_pins(g) }
+    #[cfg(not(mcr_mod = "diorama"))]
+    { Vec::new() }
 }
 pub(super) fn level_unload(_: &mut Game<'_>, _: &str) {
     state(|m| *m = None);
@@ -110,7 +68,7 @@ pub(super) fn frame(g: &mut Game<'_>, dt: std::time::Duration) {
             if !open {
                 o.closing = true
             }
-            if o.pins_dirty {
+            if open || o.pins_dirty {
                 PINS.with_borrow_mut(|v| *v = read_pins(g));
                 o.pins_dirty = false;
             }

@@ -14,4 +14,4 @@ Daylight sets the map sky to noon. Clear weather hides rain and thunder on the m
 
 While the orbit map is focused the movement bindings pan its center relative to camera heading. Space resets it. Verify W after rotating 90 degrees and check the player stays in place.
 
-Click a local pin to open its existing Diorama editor. Save or Delete there. The handoff checks the dimension and creation time. U opens the list. Only terrain in the active dimension is rendered.
+With Diorama enabled the map reads its live list while open. Click a pin to open its existing Diorama editor. Save or Delete there. The handoff checks the dimension and creation time. U opens the list. Only terrain in the active dimension is rendered.
