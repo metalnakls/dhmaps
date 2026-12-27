@@ -17,7 +17,6 @@ fn shared_surface(
             mod_dhmaps::shared::geometry(
                 tiles,
                 center,
-                |key| game.world.chunks.contains_key(&key),
                 |face, color| {
                     for p in face {
                         out.push(horizon_client::mesher::Vertex {

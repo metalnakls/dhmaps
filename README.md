@@ -26,4 +26,4 @@ With Diorama enabled on both ends, opening M requests missing surface chunks aro
 
 Check with two players on a dedicated server. Pan to a chunk known only to the other player. Check height when placing a pin there. Reconnect and verify the pin is present. Change dimensions and check for stale geometry. Close M and check that shared surfaces disappear.
 
-The orbit visibility hook keeps resident chunks inside the camera draw radius and skips cave occlusion during the detached frame. It restores the gameplay radius and culling before returning. Verify oblique views, panning, zoom and closing the map over loaded terrain.
+The orbit keeps shared terrain visible until Horizon reports a complete local mesh. The orbit visibility hook keeps resident chunks inside the camera draw radius and skips cave occlusion during the detached frame. It restores the gameplay radius and culling before returning. Verify oblique views, panning, zoom and closing the map over loaded terrain.

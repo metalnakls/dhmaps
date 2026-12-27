@@ -5,14 +5,10 @@ pub fn column(tiles: &Tiles, x: i32, z: i32) -> Option<(i32, u32)> {
     let value = tiles.get(&(x >> 4, z >> 4))?[((z & 15) * 16 + (x & 15)) as usize];
     (value.1 != 0).then_some(value)
 }
-pub fn geometry(
-    tiles: &Tiles,
-    center: (i32, i32),
-    live: impl Fn((i32, i32)) -> bool,
-    mut face: impl FnMut([[i32; 3]; 4], u32),
-) {
+pub fn geometry(tiles: &Tiles, center: (i32, i32), mut face: impl FnMut([[i32; 3]; 4], u32)) {
     for (&key, cells) in tiles {
-        if live(key) || key.0.abs_diff(center.0) > 8 || key.1.abs_diff(center.1) > 8 {
+        // Diorama keeps the fallback until the local column has finished meshing.
+        if key.0.abs_diff(center.0) > 8 || key.1.abs_diff(center.1) > 8 {
             continue;
         }
         for (i, &(y, color)) in cells.iter().enumerate() {
@@ -70,7 +66,7 @@ mod tests {
         assert_eq!(column(&tiles, -1, 0).unwrap().0, 65);
         assert_eq!(column(&tiles, -2, 0), None);
         let mut faces = Vec::new();
-        geometry(&tiles, (0, 0), |_| false, |q, _| faces.push(q));
+        geometry(&tiles, (0, 0), |q, _| faces.push(q));
         assert_eq!(faces.len(), 3);
         assert!(faces.iter().any(|q| q[0][1] == 65 && q[2][1] == 60));
     }
@@ -78,21 +74,18 @@ mod tests {
     fn flat_ground_is_batched() {
         let tiles = Tiles::from([((0, 0), Box::new([(64, 0xffffffff); 256]))]);
         let mut count = 0;
-        geometry(
-            &tiles,
-            (0, 0),
-            |_| false,
-            |q, _| {
-                count += 1;
-                assert_eq!(q[2][0] - q[0][0], 16)
-            },
-        );
+        geometry(&tiles, (0, 0), |q, _| {
+            count += 1;
+            assert_eq!(q[2][0] - q[0][0], 16)
+        });
         assert_eq!(count, 16);
     }
     #[test]
-    fn live_and_distant_chunks_are_skipped() {
+    fn only_the_requested_window_is_drawn() {
         let tiles = Tiles::from([((0, 0), Box::new([(64, 0xffffffff); 256]))]);
-        geometry(&tiles, (0, 0), |_| true, |_, _| panic!());
-        geometry(&tiles, (10, 0), |_| false, |_, _| panic!());
+        let mut count = 0;
+        geometry(&tiles, (8, -8), |_, _| count += 1);
+        assert_eq!(count, 16);
+        geometry(&tiles, (9, 0), |_, _| panic!());
     }
 }
